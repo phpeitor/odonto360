@@ -86,6 +86,16 @@ document.addEventListener('input', (event) => {
     }
 });
 
+// Paso 1 del login (login-verify.js): la mascota sigue el cepillado con la mirada.
+window.addEventListener('login-verifying', (event) => {
+    if (!loaded || reduceMotion) {
+        return;
+    }
+
+    set('Check', Boolean(event.detail?.active));
+    set('Look', Math.min(100, (event.detail?.progress ?? 0) * 100));
+});
+
 window.addEventListener('login-failed', () => {
     set('Check', false);
     set('hands_up', false);

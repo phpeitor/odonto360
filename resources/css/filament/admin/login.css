@@ -1,0 +1,944 @@
+/*
+ * Login en dos pasos (mismo patrón que Ubuntux): marco dividido, pasos 01/02, campos de línea y Figtree.
+ * Acento propio de Odonto360: ámbar, con verde azulado de apoyo. Tema claro por defecto; oscuro con `html.dark`
+ * (el mismo interruptor de Filament).
+ * Todo va bajo `.o360-login` (vista `filament.auth.login`) o `body:has(.o360-login)`, para no tocar el resto del panel.
+ * El paso visible lo decide la clase `o360-paso-2` en <html> (la pone `resources/js/login-verify.js`).
+ * Los errores del formulario van en toast: el campo solo queda con la línea roja.
+ */
+body:has(.o360-login) {
+    --o-bg: #f5f3ef;
+    --o-surface: #ffffff;
+    --o-surface-2: #f3efe9;
+    --o-surface-3: #e8e2d9;
+    --o-border: #ddd5ca;
+    --o-text: #1c1a17;
+    --o-muted: #6b625a;
+    --o-dim: #a0968b;
+    --o-accent: #f59e0b;
+    --o-accent-ink: #b45309;
+    --o-on-accent: #2a1700;
+    --o-good: #2f8055;
+    --o-good-bg: #e1f0e6;
+    --o-bad: #c2493d;
+    --o-teal: #14b8a6;
+    --o-enamel: #ffffff;
+    --o-plaque: #d9b24c;
+    --o-ring: color-mix(in srgb, var(--o-accent) 60%, transparent);
+    background:
+        radial-gradient(1000px 520px at 0% -10%, color-mix(in srgb, var(--o-accent) 14%, transparent), transparent 62%),
+        radial-gradient(800px 480px at 110% 110%, color-mix(in srgb, var(--o-teal) 12%, transparent), transparent 60%),
+        var(--o-bg);
+    background-attachment: fixed;
+}
+
+html.dark body:has(.o360-login) {
+    --o-bg: #100f14;
+    --o-surface: #1a181e;
+    --o-surface-2: #232028;
+    --o-surface-3: #2d2932;
+    --o-border: #3b3541;
+    --o-text: #f2ece6;
+    --o-muted: #a79d96;
+    --o-dim: #716872;
+    --o-accent: #fbbf24;
+    --o-accent-ink: #fcd34d;
+    --o-on-accent: #241300;
+    --o-good: #6fbf8a;
+    --o-good-bg: #1b2b20;
+    --o-bad: #e0786b;
+    --o-teal: #2dd4bf;
+    --o-enamel: #f4f1ea;
+    --o-plaque: #c79a36;
+}
+
+/* El marco reemplaza a la tarjeta de Filament */
+body:has(.o360-login) .fi-simple-main-ctn {
+    padding: 24px 16px;
+}
+
+body:has(.o360-login) .fi-simple-main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.o360-login {
+    color: var(--o-text);
+    font-family: 'Figtree', 'Inter', 'Segoe UI', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.o360-login .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.o360-login [hidden] {
+    display: none !important;
+}
+
+.o360-marco {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+    gap: 10px;
+    width: 100%;
+    min-height: clamp(560px, calc(100dvh - 110px), 660px);
+    padding: 10px;
+    background: var(--o-surface);
+    border: 1px solid color-mix(in srgb, var(--o-border) 70%, transparent);
+    border-radius: 28px;
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 30px 70px -38px rgb(29 26 24 / 0.45);
+    animation: o360-subir 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+html.dark .o360-marco {
+    box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.7);
+}
+
+@keyframes o360-subir {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+.o360-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 26px 34px 22px 38px;
+}
+
+.o360-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.o360-der {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.o360-logo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.o360-logo svg {
+    flex: none;
+    color: var(--o-accent-ink);
+}
+
+.o360-tema {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--o-border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--o-muted);
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.o360-tema:hover {
+    color: var(--o-text);
+    background: var(--o-surface-2);
+}
+
+.o360-tema:focus-visible {
+    outline: 2px solid var(--o-ring);
+    outline-offset: 2px;
+}
+
+.o360-tema svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+/* Pasos */
+.o360-pasos {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: paso;
+}
+
+.o360-pasos li {
+    counter-increment: paso;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 5px;
+    border: 1px solid var(--o-border);
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--o-dim);
+    transition: color 0.25s, border-color 0.25s;
+}
+
+.o360-pasos li::before {
+    content: counter(paso);
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--o-surface-2);
+    color: var(--o-muted);
+    font-size: 10.5px;
+    transition: inherit;
+}
+
+.o360-pasos li.on {
+    color: var(--o-text);
+    border-color: color-mix(in srgb, var(--o-accent) 55%, var(--o-border));
+}
+
+.o360-pasos li.on::before {
+    background: var(--o-accent);
+    color: var(--o-on-accent);
+}
+
+.o360-pasos li.hecho {
+    color: var(--o-good);
+}
+
+.o360-pasos li.hecho::before {
+    content: '✓';
+    background: var(--o-good-bg);
+    color: var(--o-good);
+}
+
+.o360-cuerpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    max-width: 430px;
+    padding: 28px 0;
+}
+
+.o360-miga {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    letter-spacing: 0.01em;
+    color: var(--o-muted);
+}
+
+.o360-miga b {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--o-accent-ink);
+}
+
+/* Qué paso se ve */
+.o360-paso2 {
+    display: none;
+}
+
+html.o360-paso-2 .o360-paso1 {
+    display: none;
+}
+
+html.o360-paso-2 .o360-paso2 {
+    display: block;
+}
+
+.o360-entra {
+    animation: o360-entra 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes o360-entra {
+    from { opacity: 0; transform: translateX(14px); filter: blur(3px); }
+}
+
+/* ---------- Paso 1 · «Mantén presionado para cepillar» ---------- */
+.o360-vb-cab {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+
+.o360-vb-cab h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+}
+
+.o360-vb-cab p {
+    margin: 2px 0 0;
+    font-size: 13.5px;
+    color: var(--o-muted);
+    transition: color 0.2s;
+}
+
+.o360-candado {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border: 1px solid var(--o-border);
+    border-radius: 14px;
+    background: var(--o-surface);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 6px 14px -8px rgb(29 26 24 / 0.35);
+    transition: color 0.3s, border-color 0.3s, transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.o360-candado svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.o360-candado .abierto,
+.o360-listo .o360-candado .cerrado {
+    display: none;
+}
+
+.o360-listo .o360-candado .abierto {
+    display: block;
+}
+
+.o360-listo .o360-candado {
+    color: var(--o-good);
+    border-color: color-mix(in srgb, var(--o-good) 45%, var(--o-border));
+    transform: rotate(-8deg) scale(1.05);
+}
+
+.o360-fallo .o360-vb-cab p { color: var(--o-bad); }
+.o360-listo .o360-vb-cab p { color: var(--o-good); }
+
+.o360-escena {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    user-select: none;
+}
+
+.o360-fallo .o360-escena {
+    animation: o360-sacude 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes o360-sacude {
+    10%, 90% { transform: translateX(-1px); }
+    20%, 80% { transform: translateX(3px); }
+    30%, 50%, 70% { transform: translateX(-6px); }
+    40%, 60% { transform: translateX(6px); }
+}
+
+.o360-aro {
+    fill: none;
+    stroke: var(--o-surface-3);
+    stroke-width: 5;
+}
+
+.o360-aro-avance {
+    fill: none;
+    stroke: var(--o-accent);
+    stroke-width: 5;
+    stroke-linecap: round;
+    transition: stroke 0.3s;
+}
+
+.o360-listo .o360-aro-avance { stroke: var(--o-good); }
+
+.o360-diente { filter: drop-shadow(0 10px 14px rgb(29 26 24 / 0.16)); }
+html.dark .o360-diente { filter: drop-shadow(0 10px 16px rgb(0 0 0 / 0.5)); }
+.o360-listo .o360-diente { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--o-good) 50%, transparent)); }
+
+.o360-esmalte {
+    fill: var(--o-enamel);
+    stroke: var(--o-border);
+    stroke-width: 1.4;
+}
+
+.o360-placa { fill: var(--o-plaque); }
+.o360-placa-0 { fill-opacity: 0.6; }
+.o360-placa-1 { fill-opacity: 0.4; }
+
+.o360-reflejo {
+    fill: none;
+    stroke: color-mix(in srgb, var(--o-teal) 45%, #ffffff);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.o360-bicho {
+    transition: opacity 0.25s;
+}
+
+.o360-bicho > circle:first-child {
+    fill: color-mix(in srgb, #7fae3f 85%, var(--o-surface));
+}
+
+.o360-bicho-ojo { fill: #1c1a17; }
+.o360-bicho.ido { opacity: 0; }
+
+.o360-pct {
+    font: 600 19px 'Figtree', Inter, sans-serif;
+    fill: var(--o-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.o360-pct-lbl {
+    font: 500 8.5px 'Figtree', Inter, sans-serif;
+    letter-spacing: 0.04em;
+    fill: var(--o-muted);
+}
+
+.o360-cepillo { transition: opacity 0.25s; }
+.o360-cepillo-mango { fill: var(--o-teal); }
+.o360-cepillo-cabeza { fill: color-mix(in srgb, var(--o-teal) 70%, #0f2a30); }
+.o360-cerda { fill: color-mix(in srgb, var(--o-text) 22%, var(--o-surface)); }
+
+.o360-burbuja {
+    fill: color-mix(in srgb, var(--o-teal) 22%, #ffffff);
+    stroke: color-mix(in srgb, var(--o-teal) 55%, transparent);
+    stroke-width: 0.8;
+}
+
+.o360-destello {
+    fill: var(--o-accent);
+    opacity: 0;
+    transform: scale(0.2);
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.o360-listo .o360-destello {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.2s, transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.o360-listo .o360-destello-1 { transition-delay: 0.08s; }
+.o360-listo .o360-destello-2 { transition-delay: 0.16s; }
+
+.o360-check-bg {
+    fill: var(--o-good);
+    opacity: 0;
+    transform: scale(0.4);
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.o360-listo .o360-check-bg {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 0.2s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.o360-check {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+}
+
+.o360-listo .o360-check {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.4s 0.1s ease-out;
+}
+
+/* etapas Pasta → Cepillado → Brillo */
+.o360-etapas {
+    display: flex;
+    align-items: center;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--o-dim);
+}
+
+.o360-etapas li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.25s;
+}
+
+.o360-etapas li + li::before {
+    content: '';
+    width: 30px;
+    height: 2px;
+    margin: 0 10px;
+    border-radius: 2px;
+    background: var(--o-surface-3);
+    transition: background-color 0.25s;
+}
+
+.o360-etapas li i {
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--o-border);
+    border-radius: 50%;
+    transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.o360-etapas li.on { color: var(--o-text); }
+.o360-etapas li.on::before { background: var(--o-accent); }
+
+.o360-etapas li.on i {
+    background: var(--o-accent);
+    border-color: var(--o-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--o-accent) 22%, transparent);
+}
+
+.o360-listo .o360-etapas li { color: var(--o-good); }
+.o360-listo .o360-etapas li::before { background: var(--o-good); }
+
+.o360-listo .o360-etapas li i {
+    background: var(--o-good);
+    border-color: var(--o-good);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--o-good) 22%, transparent);
+}
+
+/* botón «Mantén presionado» con relleno de avance */
+.o360-hold {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 52px;
+    margin-top: 16px;
+    overflow: hidden;
+    border: 1px solid var(--o-border);
+    border-radius: 14px;
+    background: var(--o-surface-2);
+    color: var(--o-text);
+    font: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 0.12s ease, border-color 0.2s, box-shadow 0.2s;
+}
+
+.o360-hold:hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--o-accent) 55%, var(--o-border));
+}
+
+.o360-hold:focus-visible {
+    outline: 2px solid var(--o-ring);
+    outline-offset: 3px;
+}
+
+.o360-hold.apretado {
+    transform: scale(0.985);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--o-accent) 18%, transparent);
+}
+
+.o360-relleno {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform: scaleX(var(--p, 0));
+    background: var(--o-accent);
+}
+
+.o360-listo .o360-relleno { background: var(--o-good); }
+
+.o360-txt {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.o360-txt-claro {
+    position: absolute;
+    inset: 0;
+    justify-content: center;
+    color: var(--o-on-accent);
+    clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0);
+}
+
+.o360-txt svg {
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.o360-hold.apretado .o360-txt svg {
+    animation: o360-late 0.6s ease-in-out infinite;
+}
+
+@keyframes o360-late {
+    50% { transform: scale(1.18) rotate(12deg); }
+}
+
+.o360-listo .o360-hold {
+    border-color: var(--o-good);
+    cursor: default;
+}
+
+.o360-listo .o360-hold .o360-txt { color: #ffffff; }
+.o360-listo .o360-txt-claro { clip-path: none; }
+
+.o360-ayuda {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--o-dim);
+    transition: opacity 0.2s;
+}
+
+.o360-listo .o360-ayuda { opacity: 0; }
+
+/* ---------- Paso 2 · formulario de Filament con campos de línea ---------- */
+.o360-titulo {
+    margin: 0;
+    font-size: 44px;
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
+}
+
+.o360-sub {
+    margin: 8px 0 28px;
+    font-size: 14px;
+    color: var(--o-muted);
+}
+
+.o360-paso2 .fi-fo-field-label-content {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--o-muted);
+    transition: color 0.2s;
+}
+
+.o360-paso2 .fi-fo-field:focus-within .fi-fo-field-label-content {
+    color: var(--o-accent-ink);
+}
+
+.o360-paso2 .fi-fo-field-label-required-mark {
+    display: none;
+}
+
+.o360-paso2 .fi-fo-field {
+    row-gap: 2px;
+}
+
+.o360-paso2 .fi-input-wrp {
+    border-radius: 0 !important;
+    background-color: transparent !important;
+    background-image: linear-gradient(var(--o-accent), var(--o-accent)), linear-gradient(var(--o-border), var(--o-border));
+    background-size: 0% 2px, 100% 1px;
+    background-position: 0 100%, 0 100%;
+    background-repeat: no-repeat;
+    box-shadow: none !important;
+    transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.o360-paso2 .fi-input-wrp:focus-within {
+    background-size: 100% 2px, 100% 1px;
+}
+
+.o360-paso2 .fi-input-wrp.fi-invalid {
+    background-image: linear-gradient(var(--o-bad), var(--o-bad)), linear-gradient(var(--o-bad), var(--o-bad));
+    background-size: 100% 2px, 100% 1px;
+    animation: o360-sacude 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.o360-paso2 .fi-input-wrp .fi-input-wrp-prefix {
+    padding-inline: 0 10px;
+    border: 0;
+}
+
+.o360-paso2 .fi-input-wrp .fi-input-wrp-suffix {
+    padding-inline: 0;
+    border: 0;
+}
+
+.o360-paso2 .fi-input-wrp .fi-icon {
+    color: var(--o-dim);
+    transition: color 0.2s;
+}
+
+.o360-paso2 .fi-input-wrp:focus-within .fi-input-wrp-prefix .fi-icon { color: var(--o-accent-ink); }
+.o360-paso2 .fi-input-wrp.fi-invalid .fi-input-wrp-prefix .fi-icon { color: var(--o-bad); }
+
+.o360-paso2 .fi-input {
+    height: 40px;
+    padding: 0 !important;
+    background: transparent;
+    color: var(--o-text);
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: 0.01em;
+}
+
+.o360-paso2 .fi-input::placeholder {
+    color: var(--o-dim);
+    opacity: 0.8;
+}
+
+/* El mensaje lo da el toast; se deja solo para lectores de pantalla. */
+.o360-paso2 .fi-fo-field-wrp-error-message {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.o360-paso2 .fi-fo-checkbox .fi-fo-field-label-content,
+.o360-paso2 .fi-fo-field-label:has(.fi-checkbox-input) .fi-fo-field-label-content {
+    font-size: 13px;
+}
+
+.o360-paso2 .fi-checkbox-input {
+    border-radius: 4px;
+}
+
+.o360-paso2 .fi-checkbox-input:checked {
+    background-color: var(--o-accent) !important;
+}
+
+.o360-paso2 .fi-btn.fi-btn {
+    height: 46px;
+    border-radius: 12px;
+    background-color: var(--o-text) !important;
+    background-image: none;
+    color: var(--o-surface) !important;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 500;
+    box-shadow: 0 10px 22px -12px rgb(29 26 24 / 0.7);
+    transition: transform 0.15s ease, background-color 0.3s, opacity 0.2s;
+}
+
+.o360-paso2 .fi-btn.fi-btn:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--o-text) 86%, var(--o-accent)) !important;
+    color: var(--o-surface) !important;
+}
+
+.o360-paso2 .fi-btn.fi-btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.o360-paso2 .fi-btn.fi-btn:focus-visible {
+    outline: 2px solid var(--o-ring);
+    outline-offset: 3px;
+}
+
+html.dark .o360-paso2 .fi-btn.fi-btn,
+html.dark .o360-paso2 .fi-btn.fi-btn:hover:not(:disabled) {
+    background-color: var(--o-accent) !important;
+    color: var(--o-on-accent) !important;
+}
+
+.o360-mayus {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--o-accent-ink);
+}
+
+.o360-nota {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 16px 0 0;
+    font-size: 12px;
+    color: var(--o-muted);
+}
+
+.o360-nota svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* ---------- Panel de la mascota (Rive) ---------- */
+.o360-panel {
+    position: relative;
+    min-height: 100%;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 20px;
+    background:
+        radial-gradient(420px 320px at 78% 12%, rgb(255 255 255 / 0.55), transparent 70%),
+        linear-gradient(155deg, #bfe9e2 0%, #d8efe6 42%, #fbe3b4 100%);
+}
+
+html.dark .o360-panel {
+    background:
+        radial-gradient(420px 320px at 78% 12%, rgb(45 212 191 / 0.16), transparent 70%),
+        linear-gradient(155deg, #10312f 0%, #1a2a2c 45%, #3a2a12 100%);
+}
+
+.o360-mascota {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+
+.o360-mascota canvas {
+    display: block;
+    width: min(78%, 400px);
+    aspect-ratio: 1;
+}
+
+.o360-chips {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    left: 16px;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.o360-chips li {
+    padding: 4px 10px;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 999px;
+    background: rgb(10 40 44 / 0.5);
+    backdrop-filter: blur(8px) saturate(140%);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 500;
+}
+
+.o360-firma {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px 5px 5px;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 12px;
+    background: rgb(10 30 34 / 0.62);
+    backdrop-filter: blur(10px) saturate(140%);
+    color: #ffffff;
+}
+
+.o360-firma-logo {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #b45309;
+}
+
+.o360-firma span:last-child {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.o360-firma b { font-size: 11.5px; font-weight: 500; }
+.o360-firma small { font-size: 10px; opacity: 0.8; }
+
+/* Celular: la mascota arriba, el formulario abajo */
+@media (max-width: 860px) {
+    body:has(.o360-login) .fi-simple-main-ctn {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    .o360-marco {
+        grid-template-columns: 1fr;
+        min-height: 0;
+        border-radius: 24px;
+    }
+
+    .o360-panel {
+        order: -1;
+        height: 230px;
+        min-height: 0;
+        border-radius: 16px;
+    }
+
+    .o360-mascota canvas { width: 210px; }
+    .o360-chips { display: none; }
+    .o360-firma { bottom: 10px; left: 10px; }
+    .o360-col { padding: 18px 14px 20px; }
+    .o360-cuerpo { max-width: none; padding: 22px 0 8px; }
+    .o360-titulo { font-size: 36px; }
+}
+
+@media (max-width: 420px) {
+    .o360-pasos li { gap: 0; padding: 3px; font-size: 0; }
+    .o360-pasos li::before { font-size: 10.5px; }
+    .o360-etapas li + li::before { width: 16px; margin: 0 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o360-marco,
+    .o360-entra,
+    .o360-fallo .o360-escena,
+    .o360-paso2 .fi-input-wrp.fi-invalid,
+    .o360-hold.apretado .o360-txt svg { animation: none !important; }
+
+    .o360-paso2 .fi-btn.fi-btn { transition: none; transform: none !important; }
+}

@@ -100,6 +100,21 @@ it('greets the user in a toast after signing in', function (): void {
         ->assertNotified('¡Hola, Ana!');
 });
 
+it('asks for the verification step before showing the form', function (): void {
+    $this->get('/login')
+        ->assertOk()
+        ->assertSeeInOrder(['data-login-paso1', 'Mantén presionado para cepillar', 'data-login-paso2', 'wire:submit="authenticate"'], false)
+        ->assertSee('Verifica que eres tú')
+        ->assertSee('data-login-hold', false);
+});
+
+it('keeps the form reachable when the verification script does not load', function (): void {
+    $this->get('/login')
+        ->assertOk()
+        ->assertSee('window.loginOdonto', false)
+        ->assertSee("classList.add('o360-paso-2')", false);
+});
+
 it('lets a signed-in user into the panel outside the local environment', function (): void {
     config()->set('app.env', 'production');
 
