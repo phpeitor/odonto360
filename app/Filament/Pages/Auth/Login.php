@@ -15,13 +15,18 @@ use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Login con la mascota animada: en lugar de redirigir de inmediato, avisa al navegador (`login-succeeded`
- * / `login-failed`) para que reproduzca la animación; el propio navegador navega después del éxito.
+ * Login en dos pasos (Verificar → Ingresar) con la mascota animada. La vista propia arma el marco dividido;
+ * el paso 1 es una pausa de interfaz que vive en el navegador (`resources/js/login-verify.js`).
+ *
+ * En lugar de redirigir de inmediato, avisa al navegador (`login-succeeded` / `login-failed`) para que
+ * reproduzca la animación; el propio navegador navega después del éxito.
  *
  * Los mensajes se muestran como toast; el campo con error queda solo con el borde rojo.
  */
 class Login extends BaseLogin
 {
+    protected string $view = 'filament.auth.login';
+
     protected bool $hasInvalidCredentials = false;
 
     public function getHeading(): string|Htmlable
@@ -31,7 +36,7 @@ class Login extends BaseLogin
 
     public function getSubheading(): string|Htmlable|null
     {
-        return 'Ingresa tus datos para continuar';
+        return 'Usa tu correo y tu contraseña de siempre.';
     }
 
     public function authenticate(): ?LoginResponse
